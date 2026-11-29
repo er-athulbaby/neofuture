@@ -1,6 +1,19 @@
 import { query } from '@/lib/db'
 import Link from 'next/link'
 import { Stethoscope, Calendar, FileCheck } from 'lucide-react'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Online Consultation with Women\'s Health Specialists',
+  description: 'Book a teleconsultation with certified gynaecologists and women\'s health experts at NeoFuture. Secure Google Meet video call, digital prescription, 7-day free follow-up.',
+  alternates: { canonical: 'https://neofuture.in/consult' },
+  openGraph: {
+    url: 'https://neofuture.in/consult',
+    title: 'Online Consultation — NeoFuture',
+    description: 'Book a teleconsultation with certified gynaecologists and women\'s health experts. Video call, digital prescription, free follow-up.',
+    images: [{ url: 'https://neofuture.in/opengraph-image', width: 1200, height: 630 }],
+  },
+}
 import MyConsultations from './MyConsultations'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +28,19 @@ function baseQualification(qual: string): string {
 export default async function ConsultPage() {
   const doctors = await query<Doctor>('SELECT id, name, photo_url, qualification, specialisation, bio, consultation_fee, registration_no FROM doctors WHERE is_active = true ORDER BY id')
 
+  const medJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalBusiness',
+    name: 'NeoFuture Telemedicine',
+    url: 'https://neofuture.in/consult',
+    description: "Online tele-consultation with certified women's health specialists. Video call, digital prescription, 7-day free follow-up.",
+    medicalSpecialty: 'Gynecology',
+    availableService: { '@type': 'MedicalTherapy', name: 'Telemedicine Consultation' },
+  }
+
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(medJsonLd) }} />
     <div className="min-h-screen bg-brand-light">
       {/* Hero */}
       <div className="bg-gradient-to-br from-primary to-pink-600 text-white py-16 px-6 text-center">
@@ -88,5 +113,6 @@ export default async function ConsultPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

@@ -30,11 +30,24 @@ export default async function HomePage({
     ).catch(() => []),
   ])
 
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'NeoFuture',
+    url: 'https://neofuture.in',
+    logo: 'https://neofuture.in/logo.png',
+    sameAs: [],
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', availableLanguage: ['English', 'Hindi'] },
+  }
+
   return (
-    <HomepageClient
-      config={config}
-      featured={featured}
-      autoOpenQuiz={params.quiz === '1'}
-    />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+      <HomepageClient
+        config={config}
+        featured={featured}
+        autoOpenQuiz={params.quiz === '1'}
+      />
+    </>
   )
 }
