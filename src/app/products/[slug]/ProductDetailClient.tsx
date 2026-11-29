@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/ToastProvider'
 import ProductCard from '@/components/products/ProductCard'
 import type { Product, Review, ProductVariant, SubscriptionPlan } from '@/types'
 import { formatPrice, formatDate } from '@/lib/utils'
-import { ShoppingCart, Heart, Star, Check, Package, Truck, Zap } from 'lucide-react'
+import { ShoppingCart, Heart, Star, Check, Package, Truck, Zap, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface PackSibling { id: number; name: string; slug: string; price: string; sale_price: string | null; pack_format: string }
@@ -71,6 +71,7 @@ export default function ProductDetailClient({ product, reviews, related, variant
   const [uploadingReviewImg, setUploadingReviewImg] = useState(false)
   const [submittingReview, setSubmittingReview] = useState(false)
   const [wishlisted, setWishlisted] = useState(false)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
 
   const images = product.images?.length ? product.images : ['/images/placeholder.png']
 
@@ -175,7 +176,10 @@ export default function ProductDetailClient({ product, reviews, related, variant
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
         {/* Image gallery */}
         <div>
-          <div className="relative h-96 bg-brand-light rounded-2xl overflow-hidden mb-3">
+          <div
+            className="relative h-96 bg-brand-light rounded-2xl overflow-hidden mb-3 cursor-zoom-in"
+            onClick={() => setLightboxOpen(true)}
+          >
             <img
               src={images[activeImage]}
               alt={product.name}
@@ -186,7 +190,70 @@ export default function ProductDetailClient({ product, reviews, related, variant
                 {discountPct}% OFF
               </span>
             )}
+            <span className="absolute bottom-3 right-3 bg-black/30 text-white text-xs px-2 py-1 rounded-lg">
+              🔍 Tap to zoom
+            </span>
           </div>
+
+          {/* Lightbox */}
+          {lightboxOpen && (
+            <div
+              className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
+              onClick={() => setLightboxOpen(false)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setLightboxOpen(false)
+                if (e.key === 'ArrowRight') setActiveImage((a) => (a + 1) % images.length)
+                if (e.key === 'ArrowLeft') setActiveImage((a) => (a - 1 + images.length) % images.length)
+              }}
+              tabIndex={0}
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
+              role="dialog"
+              aria-modal="true"
+            >
+              <button
+                className="absolute top-4 right-4 text-white bg-black/40 rounded-full p-2 hover:bg-black/70 transition-colors"
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close"
+              >
+                <X size={24} />
+              </button>
+              {images.length > 1 && (
+                <>
+                  <button
+                    className="absolute left-4 text-white bg-black/40 rounded-full p-2 hover:bg-black/70 transition-colors"
+                    onClick={(e) => { e.stopPropagation(); setActiveImage((a) => (a - 1 + images.length) % images.length) }}
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft size={28} />
+                  </button>
+                  <button
+                    className="absolute right-14 text-white bg-black/40 rounded-full p-2 hover:bg-black/70 transition-colors"
+                    onClick={(e) => { e.stopPropagation(); setActiveImage((a) => (a + 1) % images.length) }}
+                    aria-label="Next image"
+                  >
+                    <ChevronRight size={28} />
+                  </button>
+                </>
+              )}
+              <img
+                src={images[activeImage]}
+                alt={product.name}
+                className="max-h-[90vh] max-w-[90vw] object-contain select-none"
+                onClick={(e) => e.stopPropagation()}
+              />
+              {images.length > 1 && (
+                <div className="absolute bottom-4 flex gap-2">
+                  {images.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={(e) => { e.stopPropagation(); setActiveImage(i) }}
+                      className={`w-2 h-2 rounded-full transition-colors ${i === activeImage ? 'bg-white' : 'bg-white/40'}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {images.length > 1 && (
             <div className="flex gap-2 overflow-x-auto pb-1">
               {images.map((img, i) => (
