@@ -229,29 +229,36 @@ function CheckoutForm() {
       theme: { color: '#D4236A' },
       handler: async (response: Record<string, string>) => {
         setLoading(true)
-        const verify = await fetch('/api/checkout', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...response,
-            items,
-            shippingAddress: address,
-            subtotal: pricing.subtotal,
-            discount: pricing.discount,
-            shipping: pricing.shipping,
-            tax: pricing.tax,
-            total: pricing.total,
-            couponId: pricing.coupon_id,
-          }),
-        })
-        const vData = await verify.json()
-        setLoading(false)
-        if (!verify.ok) { toast(vData.error || 'Payment verification failed', 'error'); return }
-        // Mark abandoned cart as converted
-        fetch('/api/cart/save', { method: 'DELETE', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: address.email }) }).catch(() => {})
-        clearCart()
-        router.push(`/order/${vData.order_id}`)
+        try {
+          const verify = await fetch('/api/checkout', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...response,
+              items,
+              shippingAddress: address,
+              subtotal: pricing.subtotal,
+              discount: pricing.discount,
+              shipping: pricing.shipping,
+              tax: pricing.tax,
+              total: pricing.total,
+              couponId: pricing.coupon_id,
+            }),
+          })
+          const vData = await verify.json()
+          if (!verify.ok) {
+            toast(vData.error || 'Payment verification failed — contact support with your payment ID: ' + response.razorpay_payment_id, 'error')
+            return
+          }
+          fetch('/api/cart/save', { method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: address.email }) }).catch(() => {})
+          clearCart()
+          router.push(`/order/${vData.order_id}`)
+        } catch {
+          toast('Network error after payment. Your payment may have gone through — check your email or contact support with payment ID: ' + response.razorpay_payment_id, 'error')
+        } finally {
+          setLoading(false)
+        }
       },
     })
     rzp.open()
