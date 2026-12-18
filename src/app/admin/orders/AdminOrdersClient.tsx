@@ -73,7 +73,7 @@ export default function AdminOrdersClient({ orders: initial }: { orders: Order[]
     setEditOrder(null)
   }
 
-  const addr = (json: string) => { try { const a = JSON.parse(json); return `${a.city}, ${a.state}` } catch { return '—' } }
+  const addr = (json: string | object) => { try { const a = typeof json === 'string' ? JSON.parse(json) : json; return a?.city ? `${a.city}, ${a.state}` : '—' } catch { return '—' } }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
@@ -165,7 +165,7 @@ export default function AdminOrdersClient({ orders: initial }: { orders: Order[]
               </button>
             </div>
             <div className="p-5 space-y-4">
-              {editOrder.shipping_address && (() => { try { const a = JSON.parse(editOrder.shipping_address); return (
+              {editOrder.shipping_address && (() => { try { const a = typeof editOrder.shipping_address === 'string' ? JSON.parse(editOrder.shipping_address) : editOrder.shipping_address; return (
                 <div className="bg-gray-50 rounded-xl px-4 py-3 text-sm space-y-0.5">
                   <p className="font-semibold text-brand-dark">{a.name}</p>
                   {a.phone && <p className="text-brand-gray">{a.phone}</p>}
