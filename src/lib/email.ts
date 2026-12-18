@@ -176,6 +176,7 @@ export async function sendOrderConfirmation(
           <p><strong>Customer:</strong> ${to}</p>
           <p><strong>Total:</strong> ₹${order.total.toLocaleString('en-IN')}</p>
           <p><strong>Items:</strong> ${order.items.map(i => `${i.name} ×${i.quantity}`).join(', ')}</p>
+          ${order.shippingAddress ? `<p><strong>Ship to:</strong> ${order.shippingAddress.name ?? ''}, ${order.shippingAddress.line1 ?? ''}, ${order.shippingAddress.city ?? ''}, ${order.shippingAddress.state ?? ''} – ${order.shippingAddress.pincode ?? ''}<br/><small>${(order.shippingAddress as Record<string,string>).phone ?? ''}</small></p>` : ''}
         </div>`,
       }).catch(() => {})
     }
