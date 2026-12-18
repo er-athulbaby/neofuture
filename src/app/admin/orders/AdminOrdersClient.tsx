@@ -165,6 +165,15 @@ export default function AdminOrdersClient({ orders: initial }: { orders: Order[]
               </button>
             </div>
             <div className="p-5 space-y-4">
+              {editOrder.shipping_address && (() => { try { const a = JSON.parse(editOrder.shipping_address); return (
+                <div className="bg-gray-50 rounded-xl px-4 py-3 text-sm space-y-0.5">
+                  <p className="font-semibold text-brand-dark">{a.name}</p>
+                  {a.phone && <p className="text-brand-gray">{a.phone}</p>}
+                  {a.line1 && <p className="text-brand-gray">{a.line1}</p>}
+                  {(a.city || a.state) && <p className="text-brand-gray">{[a.city, a.state, a.pincode].filter(Boolean).join(', ')}</p>}
+                  {a.note && <p className="text-xs text-orange-500 mt-1">{a.note}</p>}
+                </div>
+              ); } catch { return null; } })()}
               <div>
                 <label className="block text-xs font-semibold text-brand-gray mb-1.5 uppercase">Order Status</label>
                 <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)}
