@@ -47,7 +47,7 @@ export default async function OrderPage({ params }: Props) {
   ).catch(() => [])
 
   const addr = (() => {
-    try { return JSON.parse(order.shipping_address) } catch { return null }
+    try { return typeof order.shipping_address === 'string' ? JSON.parse(order.shipping_address) : order.shipping_address } catch { return null }
   })()
 
   const stepIdx = STATUS_STEPS.indexOf(order.status)
